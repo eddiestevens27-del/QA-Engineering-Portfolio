@@ -170,3 +170,141 @@ The feature is partially validated, with additional
 testing required to resolve the two blocked test cases.
 
 ---
+
+TEST #4 — Manuscript UI: Compatibility and Functional Regression Testing
+
+### Test Objective
+
+Verify that the manuscript UI and close indicator display correctly across multiple screen resolutions and aspect ratios.
+
+Ensure that UI configuration changes do not negatively impact existing manuscript interaction, player movement, jumping, or camera functionality.
+
+### Test Environment
+
+- Application: Ascension
+- Engine: Unity 6
+- Platform: Windows
+- Environment: Unity Editor — Play Mode
+- Scene: Ascension_TerrainPrototype
+- Testing Method: Manual Testing
+- Canvas Render Mode: Screen Space - Overlay
+- UI Scale Mode: Scale With Screen Size
+- Reference Resolution: 1280 x 720
+- Screen Match Mode: Match Width Or Height
+- Match Value: 0.5
+- Close Indicator Font Size: 18
+- Input Devices: Keyboard and Mouse
+
+### Testing Types
+
+- Visual Testing
+- Compatibility Testing
+- Functional Testing
+- Regression Testing
+
+### Preconditions
+
+1. Ascension is loaded in the Unity Editor.
+2. Play Mode is active.
+3. Samuel is within interaction range of the Ancient Stone.
+4. The manuscript can be opened using the E key.
+5. The close indicator is configured with a bottom-right anchor.
+
+### Visual Compatibility Test Cases
+
+For each display configuration:
+
+1. Select the specified resolution in the Unity Game View.
+2. Open the manuscript by pressing E.
+3. Verify manuscript positioning and text readability.
+4. Verify that the close indicator remains visible in the bottom-right corner.
+5. Inspect the UI for visible clipping or overlapping.
+
+| Test ID | Resolution | Aspect Ratio | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|
+| VC-001 | 3840 x 2160 | 16:9 | UI displays correctly | UI displayed correctly | PASS |
+| VC-002 | 2560 x 1440 | 16:9 | UI displays correctly | UI displayed correctly | PASS |
+| VC-003 | 1366 x 768 | Approx. 16:9 | UI displays correctly | UI displayed correctly | PASS |
+| VC-004 | 1920 x 1080 | 16:9 | UI displays correctly | UI displayed correctly | PASS |
+| VC-005 | 1920 x 1200 | 16:10 | UI displays correctly | UI displayed correctly | PASS |
+| VC-006 | 1600 x 1200 | 4:3 | UI displays correctly | UI displayed correctly | PASS |
+| VC-007 | 2520 x 1080 | 21:9 | UI displays correctly | UI displayed correctly | PASS |
+
+### Functional Regression Test Cases
+
+Execution Resolution: UXGA (1600 x 1200)
+
+| Test ID | Test Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| FR-001 | Press WASD while reading | Player movement is restricted | Movement was restricted | PASS |
+| FR-002 | Press Space while reading | Player cannot jump | Player did not jump | PASS |
+| FR-003 | Hold right mouse button and move mouse while reading | Camera rotation is restricted | Camera rotation was restricted | PASS |
+| FR-004 | Press ESC while reading | Manuscript and close indicator disappear | Both UI elements disappeared | PASS |
+| FR-005 | Press WASD after closing manuscript | Player movement is restored | Movement was restored | PASS |
+| FR-006 | Press Space after closing manuscript | Jumping is restored | Jumping was restored | PASS |
+| FR-007 | Hold right mouse button and move mouse after closing manuscript | Camera rotation is restored | Camera rotation was restored | PASS |
+| FR-008 | Face Ancient Stone within range and press E | Manuscript and close indicator reappear | Both UI elements reappeared | PASS |
+| FR-009 | Inspect Unity Console | No new errors or warnings | No new errors or warnings observed | PASS |
+
+### Test Execution Summary
+
+| Metric | Result |
+|---|---|
+| Total Test Cases | 16 |
+| Executed | 16 |
+| Passed | 16 |
+| Failed | 0 |
+| Blocked | 0 |
+| Execution Coverage | 100% |
+| Pass Rate | 100% |
+
+### Visual Evidence
+
+#### 4K UHD — 3840 x 2160
+
+![4K Compatibility](screenshots/09-compatibility-4k.png)
+
+#### QHD — 2560 x 1440
+
+![QHD Compatibility](screenshots/10-compatibility-qhd.png)
+
+#### WXGA — 1366 x 768
+
+![WXGA Compatibility](screenshots/11-compatibility-wxga.png)
+
+#### Full HD — 1920 x 1080
+
+![Full HD Compatibility](screenshots/12-compatibility-fhd.png)
+
+#### WUXGA — 1920 x 1200
+
+![WUXGA Compatibility](screenshots/13-compatibility-wuxga.png)
+
+#### UXGA — 1600 x 1200
+
+![UXGA Compatibility](screenshots/14-compatibility-uxga.png)
+
+#### Ultrawide — 2520 x 1080
+
+![Ultrawide Compatibility](screenshots/15-compatibility-ultrawide.png)
+
+### Test Conclusion
+
+All 16 test cases passed during the final documented execution.
+
+The manuscript UI and close indicator maintained their intended positioning across seven tested display resolutions.
+
+Functional regression testing confirmed that manuscript interaction, movement restrictions, jumping restrictions, camera restrictions, and control restoration continued to function correctly at UXGA following UI configuration changes.
+
+### Testing Limitations
+
+- Visual compatibility testing was performed within the Unity Editor rather than on separate physical displays.
+- Functional regression testing was executed at UXGA only.
+- Screenshot evidence demonstrates visual results but does not independently verify keyboard or mouse functionality.
+- Standalone build compatibility remains unverified.
+- Bright-background contrast requires additional testing.
+- Previously blocked airborne reading tests RC-013 and RC-014 remain unresolved.
+
+---
+
+
