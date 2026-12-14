@@ -71,3 +71,144 @@ After adjusting the raycast configuration, the Unity Console displayed:
 
 ## QA Skills Demonstrated
 Functional testing, debugging, controlled variable testing, defect documentation, root-cause investigation, and fix verification.
+
+---
+
+# BUG-MAN-001 — Manuscript Opens with Missing Mandatory Scripture Reference
+
+## Defect Information
+
+| Property | Details |
+|---|---|
+| Application | Ascension |
+| Component | Manuscript Interaction System |
+| Defect Type | Functional - Data Validation |
+| Severity | Medium |
+| Priority | High |
+| Requirement | REQ-MAN-001 |
+| Status | Closed |
+
+## Environment
+
+- Operating System: Windows
+- Engine: Unity 6
+- Environment: Unity Editor Play Mode
+- Language: C#
+- Affected Object: Stone_Platform02
+
+## Description
+
+The manuscript opened successfully when its scripture reference field was empty.
+
+Following requirements clarification, the scripture reference was established as mandatory to allow players to locate the corresponding Bible passage.
+
+## Preconditions
+
+- Application is running in Play Mode.
+- Ancient Stone is configured with manuscript content.
+- Required UI references are assigned.
+
+## Steps to Reproduce
+
+1. Enter Play Mode.
+2. Select Stone_Platform02 in the Hierarchy.
+3. Clear the Scripture Reference field.
+4. Approach and face the Ancient Stone.
+5. Press E.
+6. Observe the manuscript UI.
+
+## Expected Result
+
+- Manuscript remains closed.
+- Developer warning is generated.
+- Player controls remain functional.
+- No unhandled exceptions occur.
+
+## Actual Result Before Fix
+
+The manuscript opens and displays scripture and devotional content despite the missing mandatory scripture reference.
+
+## Severity and Priority Justification
+
+Severity: Medium
+
+The manuscript's content integrity is compromised, but general gameplay remains functional.
+
+Priority: High
+
+Accurate scripture attribution is central to the application's purpose of encouraging players to explore God's Word independently.
+
+## Original Defect Evidence
+
+![Original defect](screenshots/19-empty-manuscript-content-testing.png)
+
+## Root Cause
+
+The manuscript interaction method validated required UI object references but did not validate scripture reference content before activating the manuscript panel.
+
+## Resolution
+
+Implemented a defensive guard clause using `string.IsNullOrWhiteSpace()` to reject null, empty, and whitespace-only scripture references before manuscript activation.
+
+The application generates a developer warning and exits the method early when invalid content is detected.
+
+## Confirmation Testing
+
+| Test ID | Test Condition | Result |
+|---|---|---|
+| CT-001 | Empty scripture reference | PASS |
+| CT-002 | Whitespace-only scripture reference | PASS |
+| CT-003 | Null scripture reference | PASS |
+| CT-004 | Valid reference recovery | PASS |
+
+### Empty Reference Confirmation
+
+![Empty reference](screenshots/20-empty-reference-confirmation-testing.png)
+
+### Whitespace Reference Confirmation
+
+![Whitespace reference](screenshots/21-whitespace-reference-confirmation-testing.png)
+
+### Null Reference Confirmation
+
+![Null reference](screenshots/22-null-reference-confirmation-testing.png)
+
+### Valid Reference Recovery
+
+![Recovery testing](screenshots/23-valid-reference-recovery-testing.png)
+
+## Runtime Fault Injection
+
+Temporary C# test instrumentation was used to inject a genuine null string at runtime.
+
+Console evidence verified the injected null value.
+
+The application rejected the invalid content without reporting a NullReferenceException.
+
+Temporary test instrumentation was removed following execution.
+
+## Regression Testing
+
+| Test Category | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| Confirmation Testing | 4 | 4 | 0 |
+| Final Regression Testing | 8 | 8 | 0 |
+| Total | 12 | 12 | 0 |
+
+Regression testing verified player control restrictions, manuscript closure, control restoration, dynamic content retrieval, and Console behavior.
+
+## Defect Closure
+
+Status: CLOSED
+
+Confirmation testing verified that the identified defect was resolved.
+
+Regression testing identified no adverse effects within the tested functionality.
+
+## Testing Limitations
+
+- Testing was performed in Unity Editor Play Mode.
+- Standalone executable behavior was not verified.
+- Scripture reference formatting and biblical accuracy were outside the scope of this fix.
+
+---
