@@ -307,4 +307,216 @@ Functional regression testing confirmed that manuscript interaction, movement re
 
 ---
 
+# TEST #5 — Dynamic Manuscript Data and Content Validation
+
+## Test Objective
+
+Verify that each interactable Ancient Stone displays its corresponding manuscript content, prevents stale data, and safely handles missing UI references and invalid scripture reference values.
+
+## Test Environment
+
+- Application: Ascension
+- Engine: Unity 6
+- Platform: Windows
+- Environment: Unity Editor Play Mode
+- Development Tool: Visual Studio Code
+- Language: C#
+- Test Type: Manual Testing
+
+## Testing Techniques
+
+- Functional Testing
+- Negative Testing
+- Equivalence Partitioning
+- Exploratory Testing
+- Runtime Fault Injection
+- Confirmation Testing
+- Regression Testing
+
+## Acceptance Criteria
+
+- Each Ancient Stone displays its corresponding manuscript data.
+- Previously displayed content must not persist when inspecting another stone.
+- Missing UI references must be handled safely.
+- Scripture references are mandatory.
+- Null, empty, and whitespace-only scripture references must prevent manuscript activation.
+- Invalid scripture references must generate a developer warning.
+- Player controls must remain functional following rejected interactions.
+- Valid manuscript content must remain accessible.
+
+## 1. Baseline Regression Testing
+
+| Test ID | Test Condition | Expected Result | Status |
+|---|---|---|---|
+| BR-001 | Approach and face Ancient Stone | Interaction prompt appears | PASS |
+| BR-002 | Press E | Manuscript opens | PASS |
+| BR-003 | Attempt player controls while reading | Movement, jumping and camera rotation restricted | PASS |
+| BR-004 | Press ESC | Manuscript closes | PASS |
+| BR-005 | Attempt player controls after closing | Controls restored | PASS |
+| BR-006 | Reopen manuscript | Manuscript opens normally | PASS |
+| BR-007 | Inspect Console | No unexpected warnings or errors | PASS |
+
+## 2. Dynamic Content Testing
+
+| Test ID | Test Condition | Expected Result | Status |
+|---|---|---|---|
+| DC-001 | Modify scripture reference source data | Updated reference displayed | PASS |
+| DC-002 | Inspect scripture text | Correct source text displayed | PASS |
+| DC-003 | Inspect scripture reference | Correct source reference displayed | PASS |
+| DC-004 | Inspect devotional text | Correct source devotional displayed | PASS |
+
+### Evidence
+
+![Dynamic manuscript data](screenshots/16-dynamic-manuscript-data-verification.png)
+
+![Unique manuscript data](screenshots/17-unique-manuscript-data-verification.png)
+
+## 3. Stale Data Testing
+
+Two interactable stones were configured with distinct test values to verify that the shared manuscript UI retrieves the correct source data.
+
+| Test ID | Test Condition | Expected Result | Status |
+|---|---|---|---|
+| ST-001 | Inspect Stone 002 | Correct 002 content displayed | PASS |
+| ST-002 | Close and inspect Stone 001 | Correct 001 content displayed | PASS |
+| ST-003 | Return to Stone 002 | Correct 002 content displayed | PASS |
+| ST-004 | Return to Stone 001 | Correct 001 content displayed | PASS |
+| ST-005 | Review interaction logs | Logs correspond to inspected objects | PASS |
+| ST-006 | Inspect Console | No unexpected warnings or errors | PASS |
+
+No stale manuscript data was observed during the tested transitions.
+
+## 4. Negative and Recovery Testing
+
+| Test ID | Test Condition | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| NT-001 | Remove required UI reference | Manuscript remains closed and warning generated | Expected behavior observed | PASS |
+| RT-001 | Restore required UI reference | Manuscript opens normally | Expected behavior observed | PASS |
+| NT-002 | Remove scripture reference before requirement clarification | Observe existing behavior | Manuscript opens with blank reference | PASS - Characterization only |
+
+### Missing UI Reference Evidence
+
+[View negative testing recording](screenshots/18-missing-ui-reference-negative-testing.mp4)
+
+### Requirements Clarification
+
+During exploratory testing, the manuscript opened despite having an empty scripture reference.
+
+The scripture reference was subsequently established as a mandatory content requirement because players should be able to locate the corresponding passage in their own Bibles.
+
+The observed behavior was then classified as a defect against the clarified requirement.
+
+- Defect ID: BUG-MAN-001
+- Severity: Medium
+- Priority: High
+
+### Original Behavior
+
+![Missing scripture reference before fix](screenshots/19-empty-manuscript-content-testing.png)
+
+## 5. Equivalence Partitioning
+
+| Input Partition | Example | Expected Behavior |
+|---|---|---|
+| Empty string | "" | Reject |
+| Whitespace-only string | Three spaces | Reject |
+| Null string | null | Reject |
+| Non-whitespace content | QA TEST - REFERENCE 002 | Accept |
+
+The validation requirement checks for missing content. It does not validate scripture reference formatting or biblical accuracy.
+
+## 6. Defect Resolution
+
+A defensive guard clause was implemented using the C# method `string.IsNullOrWhiteSpace()`.
+
+The validation executes before manuscript activation and prevents missing scripture references from being displayed.
+
+## 7. Confirmation Testing
+
+| Test ID | Test Condition | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| CT-001 | Empty scripture reference | Reject input, generate warning and preserve player controls | Expected behavior observed | PASS |
+| CT-002 | Whitespace-only scripture reference | Reject input and generate warning | Expected behavior observed | PASS |
+| CT-003 | Null scripture reference | Reject input safely, generate warning and preserve player controls | Expected behavior observed | PASS |
+| CT-004 | Restore non-whitespace reference | Manuscript opens with correct content | Expected behavior observed | PASS |
+
+### Runtime Fault Injection
+
+A temporary Unity ContextMenu method was implemented to assign a genuine null value to the scripture reference during runtime.
+
+The injected value was verified through a Boolean Console log before interaction testing.
+
+The application rejected the missing reference without reporting a NullReferenceException.
+
+Temporary test instrumentation was removed after execution, and normal manuscript functionality was subsequently verified.
+
+### Confirmation Testing Evidence
+
+#### CT-001 - Empty Reference
+
+![Empty reference confirmation](screenshots/20-empty-reference-confirmation-testing.png)
+
+#### CT-002 - Whitespace Reference
+
+![Whitespace reference confirmation](screenshots/21-whitespace-reference-confirmation-testing.png)
+
+#### CT-003 - Null Reference
+
+![Null reference confirmation](screenshots/22-null-reference-confirmation-testing.png)
+
+#### CT-004 - Valid Reference Recovery
+
+![Valid reference recovery](screenshots/23-valid-reference-recovery-testing.png)
+
+## 8. Final Regression Testing
+
+| Test ID | Test Condition | Expected Result | Status |
+|---|---|---|---|
+| RG-001 | Attempt movement while reading | Movement restricted | PASS |
+| RG-002 | Attempt jumping while reading | Jumping restricted | PASS |
+| RG-003 | Attempt camera rotation while reading | Camera rotation restricted | PASS |
+| RG-004 | Press ESC | Manuscript closes | PASS |
+| RG-005 | Attempt player controls after closing | Controls restored | PASS |
+| RG-006 | Inspect Stone 001 | Correct 001 content displayed | PASS |
+| RG-007 | Inspect Stone 002 | Correct 002 content displayed | PASS |
+| RG-008 | Inspect Console | No unexpected warnings or errors | PASS |
+
+## 9. Test Execution Summary
+
+| Test Category | Executed | Passed | Failed | Blocked |
+|---|---:|---:|---:|---:|
+| Baseline Regression | 7 | 7 | 0 | 0 |
+| Dynamic Content | 4 | 4 | 0 | 0 |
+| Stale Data | 6 | 6 | 0 | 0 |
+| Negative and Recovery | 3 | 3 | 0 | 0 |
+| Confirmation | 4 | 4 | 0 | 0 |
+| Final Regression | 8 | 8 | 0 | 0 |
+| **Total** | **32** | **32** | **0** | **0** |
+
+- Recorded test pass rate: 100%
+- Confirmation testing: 4/4 PASS
+- Final regression testing: 8/8 PASS
+- BUG-MAN-001: Closed
+
+NT-002 is included as a successful characterization test, not as evidence that the original behavior satisfied the subsequently clarified requirement.
+
+## 10. Testing Limitations
+
+- Testing was conducted within Unity Editor Play Mode.
+- Standalone executable behavior was not verified.
+- Scripture reference formatting and biblical accuracy were outside the scope of this validation.
+- Whitespace input was verified through manual execution steps because whitespace cannot be distinguished visually from an empty string.
+- Player control results were established through manual execution, not static screenshots alone.
+- Previously blocked airborne reading scenarios were not resolved by this test suite.
+
+## Conclusion
+
+Dynamic manuscript data retrieval, missing reference handling, and mandatory scripture reference validation were successfully verified within the tested scope.
+
+Confirmation testing demonstrated that the identified defect was resolved. Regression testing demonstrated that the tested existing functionality remained operational following the fix.
+
+This test suite demonstrates practical experience in requirements clarification, test design, defect investigation, defensive programming, runtime fault injection, test teardown, and defect lifecycle management.
+
+---
+
 
