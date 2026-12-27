@@ -520,3 +520,275 @@ This test suite demonstrates practical experience in requirements clarification,
 ---
 
 
+# TEST #6 — Manuscript Pagination: Functional, Compatibility and Regression Testing
+
+## 1. Test Objective
+
+Validate the redesigned manuscript reading interface and pagination functionality while ensuring that existing player controls, manuscript interactions, and dynamic content retrieval remain operational.
+
+## 2. Test Environment
+
+- Project: Ascension
+- Engine: Unity 6
+- Platform: Windows 11
+- Environment: Unity Editor
+- Execution Method: Manual Testing
+- Test Period: December 24–27, 2026
+- UI Framework: TextMeshPro
+- Test Objects: Stone_Platform01 and Stone_Platform02
+
+## 3. Acceptance Criteria
+
+| ID | Acceptance Criteria |
+|---|---|
+| AC-001 | Pagination controls are hidden for single-page manuscripts. |
+| AC-002 | Pagination controls are displayed for multi-page manuscripts. |
+| AC-003 | Pressing the right arrow advances one page. |
+| AC-004 | Pressing the left arrow returns one page. |
+| AC-005 | Navigation cannot exceed the first or last page. |
+| AC-006 | The page counter accurately reflects the current and total pages. |
+| AC-007 | Newly opened manuscripts begin on the first page. |
+| AC-008 | Pressing ESC closes the manuscript. |
+| AC-009 | Player movement, jumping, and camera rotation are restricted while reading. |
+| AC-010 | The Previous Page indicator is hidden on the first page. |
+| AC-011 | The Next Page indicator is hidden on the last page. |
+| AC-012 | Both navigation indicators are visible on intermediate pages. |
+| AC-013 | The page counter remains centered within the pagination layout. |
+
+## 4. Exploratory Testing — Text Overflow
+
+### Objective
+
+Investigate how the manuscript interface handles different scripture text lengths within a fixed-size text container.
+
+| ID | Test Scenario | Observation |
+|---|---|---|
+| EX-001 | Enter short text content. | Content fits within the designated text area. |
+| EX-002 | Enter medium-length text content. | Content wraps across multiple lines. |
+| EX-003 | Enter long text content. | Content extends beyond its designated area and overlaps adjacent UI elements. |
+| EX-004 | Change overflow mode to Truncate. | Excess content is hidden, preventing the complete text from being displayed. |
+| EX-005 | Change overflow mode to Page. | Long content is divided into multiple pages. |
+
+### Findings
+
+The original text layout did not accommodate longer content without visual overlap.
+
+Truncation prevented overflow but removed access to portions of the text. Pagination was selected to preserve access to the complete content while maintaining the intended manuscript layout.
+
+These exploratory observations informed the pagination requirements and implementation.
+
+## 5. Visual Testing
+
+### Preconditions
+
+- Manuscript reading interface is available.
+- Pagination UI elements are configured.
+- Game View is set to 1920 × 1080.
+
+| ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| VT-001 | Inspect Previous Page indicator. | Indicator is positioned on the left. | Positioned correctly. | PASS |
+| VT-002 | Inspect Next Page indicator. | Indicator is positioned on the right. | Positioned correctly. | PASS |
+| VT-003 | Inspect page counter. | Counter is centered. | Centered correctly. | PASS |
+| VT-004 | Inspect horizontal alignment. | Pagination elements are horizontally aligned. | Alignment is consistent. | PASS |
+| VT-005 | Inspect pagination readability. | Navigation text and counter are readable. | Text is readable in the tested preview. | PASS |
+| VT-006 | Inspect UI overlap. | Pagination elements do not visibly overlap. | No visible overlap observed. | PASS |
+| VT-007 | Inspect spacing. | Adequate spacing exists between pagination elements. | Elements are visually separated. | PASS |
+
+### Evidence
+
+[Pagination Layout Preview](screenshots/24-pagination-layout-preview.png)
+
+## 6. Functional Pagination Testing
+
+### Preconditions
+
+- Unity Editor is in Play Mode.
+- Samuel is within interaction range of Stone_Platform02.
+- Stone_Platform02 contains scripture content spanning four pages.
+- Manuscript is opened using the E key.
+
+| ID | Test Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| PG-001 | Open the multi-page manuscript. | Manuscript opens on page 1 of 4 with pagination visible. | Page 1/4 displayed with Next indicator. | PASS |
+| PG-002 | Press the right arrow from page 1. | Page 2 is displayed. | Page 2/4 displayed. | PASS |
+| PG-003 | Press the right arrow from page 2. | Page 3 is displayed. | Page 3/4 displayed. | PASS |
+| PG-004 | Press the right arrow from page 3. | Page 4 is displayed. | Page 4/4 displayed. | PASS |
+| PG-005 | Navigate backward using the left arrow. | Pages are displayed in reverse order. | Reverse navigation returned to page 1. | PASS |
+| PG-006 | Inspect the first page. | Previous indicator is hidden. | Previous indicator hidden. | PASS |
+| PG-007 | Inspect intermediate pages. | Both navigation indicators are visible. | Both indicators displayed. | PASS |
+| PG-008 | Inspect the final page. | Next indicator is hidden. | Next indicator hidden. | PASS |
+
+### Evidence
+
+- [First Page](screenshots/31-ultrawide-first-page.png)
+- [Second Page](screenshots/32-ultrawide-second-page.png)
+- [Third Page](screenshots/33-ultrawide-third-page.png)
+- [Final Page](screenshots/34-ultrawide-last-page.png)
+- [Reverse Navigation](screenshots/36-ultrawide-reverse-navigation-result.png)
+
+## 7. Boundary Value Testing
+
+### Objective
+
+Verify that navigation remains within the valid page range.
+
+- Lower boundary: Page 1
+- Upper boundary: Page 4
+- Invalid navigation targets: Page 0 and Page 5
+
+| ID | Test Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| BV-001 | Navigate to page 4 and press the right arrow repeatedly. | Page remains at 4/4. | Page remained at 4/4. | PASS |
+| BV-002 | Navigate to page 1 and press the left arrow repeatedly. | Page remains at 1/4. | Page remained at 1/4. | PASS |
+
+### Evidence
+
+- [Upper Boundary Result](screenshots/35-ultrawide-upper-boundary-result.png)
+- [Lower Boundary Result](screenshots/37-ultrawide-lower-boundary-result.png)
+
+## 8. State Transition and Dynamic Content Testing
+
+### Preconditions
+
+- Stone_Platform01 contains single-page test content.
+- Stone_Platform02 contains multi-page test content.
+- Both objects contain distinct scripture, reference, and devotional data.
+- Testing is conducted within the same Play Mode session.
+
+| ID | Test Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| ST-001 | Open Stone_Platform02 and navigate to page 3. Press ESC and reopen the same manuscript. | Manuscript resets to page 1. | Manuscript reopened on page 1. | PASS |
+| ST-002 | Close Stone_Platform02 and open Stone_Platform01. | Correct single-page content is displayed and pagination is hidden. | Stone_Platform01 content displayed with pagination hidden. | PASS |
+| ST-003 | Close Stone_Platform01 and reopen Stone_Platform02. | Correct multi-page content is restored, pagination is visible, and navigation begins on page 1. | Stone_Platform02 content restored on page 1/4. | PASS |
+| ST-004 | Compare scripture, reference, and devotional content during manuscript transitions. | Content corresponds to the selected manuscript without stale data. | No stale content observed during tested transitions. | PASS |
+
+### Evidence
+
+- [Single-Page Manuscript](screenshots/38-single-page-manuscript.png)
+- [Multi-Page Manuscript Restored](screenshots/39-multi-page-manuscript-restored.png)
+
+## 9. Resolution Compatibility Testing
+
+### Objective
+
+Verify that the redesigned manuscript interface and pagination layout remain visible and appropriately positioned across different Game View resolutions.
+
+| ID | Resolution | Aspect Ratio | Actual Result | Status |
+|---|---|---|---|---|
+| CV-001 | 1920 × 1080 (FHD) | 16:9 | Pagination layout displayed correctly. | PASS |
+| CV-002 | 3840 × 2160 (4K) | 16:9 | Pagination layout displayed correctly. | PASS |
+| CV-003 | 2560 × 1440 (QHD) | 16:9 | Pagination layout displayed correctly. | PASS |
+| CV-004 | 1366 × 768 (WXGA) | Approx. 16:9 | Pagination layout displayed correctly. | PASS |
+| CV-005 | 1920 × 1200 (WUXGA) | 16:10 | Pagination layout displayed correctly. | PASS |
+| CV-006 | 1600 × 1200 (UXGA) | 4:3 | Pagination layout displayed correctly. | PASS |
+| CV-007 | 2520 × 1080 (Ultrawide) | Approx. 21:9 | Pagination layout displayed correctly. | PASS |
+
+### Evidence
+
+- [FHD Compatibility](screenshots/25-fhd-first-page.png)
+- [4K Compatibility](screenshots/26-4k-pagination-layout.png)
+- [QHD Compatibility](screenshots/27-qhd-pagination-layout.png)
+- [WXGA Compatibility](screenshots/28-wxga-pagination-layout.png)
+- [WUXGA Compatibility](screenshots/29-wuxga-pagination-layout.png)
+- [UXGA Compatibility](screenshots/30-uxga-pagination-layout.png)
+- [Ultrawide Compatibility](screenshots/31-ultrawide-first-page.png)
+
+## 10. Functional Regression Testing
+
+### Objective
+
+Verify that existing player controls and manuscript interactions remain operational following pagination implementation.
+
+### Impact Analysis
+
+The manuscript reading state is a shared dependency of player movement, jumping, and camera rotation.
+
+Changes to manuscript interaction and pagination could indirectly affect these existing systems. Regression testing therefore included player control restrictions, control restoration, and manuscript interaction.
+
+### Preconditions
+
+- Unity Editor is in Play Mode.
+- Game View resolution is 2520 × 1080.
+- Manuscript interaction is available.
+
+| ID | Test Steps | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| RG-001 | Open manuscript and press WASD. | Player movement is restricted. | Movement restricted. | PASS |
+| RG-002 | Press Space while reading. | Jumping is restricted. | Jumping restricted. | PASS |
+| RG-003 | Attempt right-click camera rotation while reading. | Camera rotation is restricted. | Camera rotation restricted. | PASS |
+| RG-004 | Press ESC. | Manuscript and pagination UI close. | Reading interface closed. | PASS |
+| RG-005 | Press WASD after closing. | Player movement is restored. | Movement restored. | PASS |
+| RG-006 | Press Space after closing. | Jumping is restored. | Jumping restored. | PASS |
+| RG-007 | Attempt right-click camera rotation after closing. | Camera rotation is restored. | Camera rotation restored. | PASS |
+| RG-008 | Press E within interaction range. | Manuscript reopens successfully. | Manuscript reopened. | PASS |
+| RG-009 | Inspect Unity Console following execution. | No unexpected warnings or errors occur. | No unexpected warnings or errors observed. | PASS |
+
+### Regression Results
+
+- Total regression test cases: 9
+- Passed: 9
+- Failed: 0
+- Blocked: 0
+- Regression pass rate: 100%
+
+## 11. Readability Investigation
+
+Text appeared blurry during portions of Game View testing.
+
+The investigation included reviewing:
+
+- Game View resolution and preview scaling.
+- Canvas Scaler configuration.
+- Pixel Perfect configuration.
+- Font readability.
+- Render pipeline quality settings.
+
+Readability subsequently improved during testing. However, the original behavior was not consistently reproduced under controlled conditions.
+
+A definitive root cause was not established, and the observation is not classified as a confirmed defect resolution.
+
+## 12. Test Execution Summary
+
+| Testing Category | Total | Passed | Failed |
+|---|---:|---:|---:|
+| Visual Testing | 7 | 7 | 0 |
+| Functional Pagination Testing | 8 | 8 | 0 |
+| Boundary Value Testing | 2 | 2 | 0 |
+| State Transition and Dynamic Content Testing | 4 | 4 | 0 |
+| Resolution Compatibility Testing | 7 | 7 | 0 |
+| Functional Regression Testing | 9 | 9 | 0 |
+| Total | 37 | 37 | 0 |
+
+- Exploratory scenarios documented separately: 5
+- Formal test cases documented: 37
+- Passed: 37
+- Failed: 0
+- Blocked: 0
+- Pass rate within documented scope: 100%
+
+Results are based on manual execution and supporting visual evidence. Related test cases may share the same execution sequence.
+
+## 13. Testing Limitations
+
+- Testing was conducted within Unity Editor using Edit Mode previews and Play Mode execution.
+- Standalone executable behavior was not verified.
+- Resolution compatibility was evaluated using Game View rather than separate physical displays.
+- Full functional regression testing was performed at the ultrawide resolution.
+- Pagination applies to scripture text; extended devotional content overflow remains outside the current implementation scope.
+- Dynamic resolution changes while actively reading were not verified.
+- Text contrast was evaluated visually rather than through quantitative accessibility measurements.
+- The root cause of the intermittent readability issue remains unconfirmed.
+- Static screenshots demonstrate observed UI states but do not independently verify keyboard inputs.
+- Previously blocked airborne reading scenarios remain unresolved.
+- Passing the documented test cases does not establish that the entire application is defect-free.
+
+## Conclusion
+
+The redesigned manuscript interface and scripture pagination functionality were successfully validated within the documented testing scope.
+
+Functional, boundary, state transition, compatibility, and regression testing demonstrated that the tested manuscript navigation and existing player controls remained operational following implementation.
+
+This test suite demonstrates practical experience in exploratory testing, requirements development, impact analysis, boundary value analysis, state transition testing, compatibility testing, regression testing, evidence collection, and objective test reporting.
+
+---
